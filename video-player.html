@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson Player | Cipher Excellence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg-main:#090d16; --bg-surface:#111827; --gold-primary:#d4af37; --gold-light:#f3e5ab; --text-main:#f8fafc; --text-muted:#94a3b8; --border-subtle:rgba(212,175,55,.22); --success:#10b981; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+        body { background-color:var(--bg-main); color:var(--text-main); }
+        header { display:flex; align-items:center; justify-content:space-between; background-color:var(--bg-surface); padding:0 24px; height:64px; border-bottom:1px solid var(--border-subtle); position:sticky; top:0; z-index:100; }
+        .nav-link { color:var(--gold-primary); text-decoration:none; font-weight:700; display:flex; align-items:center; gap:10px; font-size:.95rem; }
+        .nav-link:hover { color:var(--gold-light); }
+        .player-container { max-width:960px; margin:30px auto 60px; padding:0 20px; }
+        .video-box { width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--border-subtle); box-shadow:0 12px 35px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; color:var(--text-muted); }
+        .video-box iframe { width:100%; height:100%; border:none; }
+        .lesson-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; margin-top:22px; padding-bottom:20px; border-bottom:1px solid var(--border-subtle); }
+        .week-tag { color:var(--gold-primary); font-size:.85rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; }
+        .lesson-heading { font-size:1.55rem; margin-top:4px; }
+        .complete-btn { background:transparent; border:2px solid var(--gold-primary); color:var(--gold-primary); padding:10px 22px; border-radius:25px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; transition:.2s; }
+        .complete-btn:hover { background:rgba(212,175,55,.15); }
+        .complete-btn.completed { background:var(--success); border-color:var(--success); color:#090d16; }
+        .complete-btn:disabled { opacity:.6; cursor:wait; }
+        .notes-box { background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:14px; padding:22px; margin-top:22px; }
+        .notes-box h3 { color:var(--gold-primary); margin-bottom:10px; font-size:1.05rem; }
+        .notes-box p { color:var(--text-muted); line-height:1.6; }
+        .bottom-nav { display:flex; justify-content:space-between; margin-top:24px; gap:12px; }
+        .step-btn { background:var(--bg-surface); border:1px solid var(--border-subtle); color:var(--text-main); padding:11px 20px; border-radius:10px; text-decoration:none; font-weight:600; font-size:.92rem; transition:.2s; display:inline-flex; align-items:center; gap:8px; }
+        .step-btn:hover:not(.disabled) { border-color:var(--gold-primary); color:var(--gold-primary); }
+        .step-btn.disabled { opacity:.4; pointer-events:none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="course-details.html" class="nav-link"><i class="fas fa-arrow-left"></i> Back to Curriculum</a>
+        <span style="color:var(--gold-primary); font-weight:800; letter-spacing:1px;">CIPHER EXCELLENCE</span>
+    </header>
+
+    <div class="player-container">
+        <div class="video-box" id="videoFrame"><span><i class="fas fa-circle-notch fa-spin"></i> Checking your access...</span></div>
+
+        <div class="lesson-bar">
+            <div>
+                <div class="week-tag" id="lessonMeta">Week 1 • Day 1</div>
+                <h1 class="lesson-heading" id="lessonTitle">Loading lesson...</h1>
+            </div>
+            <button class="complete-btn" id="completeBtn" onclick="toggleDayComplete()">
+                <i class="far fa-check-circle"></i> Mark Day Complete
+            </button>
+        </div>
+
+        <div class="notes-box">
+            <h3><i class="fas fa-code" style="margin-right:8px;"></i>Session Overview &amp; Practice Task</h3>
+            <p id="lessonNotes"></p>
+        </div>
+
+        <div class="bottom-nav">
+            <a href="#" id="prevBtn" class="step-btn"><i class="fas fa-chevron-left"></i> Previous Day</a>
+            <a href="#" id="nextBtn" class="step-btn">Next Day <i class="fas fa-chevron-right"></i></a>
+        </div>
+    </div>
+
+    <script type="module">
+        import { ref, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+        const box = document.getElementById('videoFrame');
+        const showError = (msg) => { box.innerHTML = '<span style="color:#f87171;padding:20px;text-align:center;line-height:1.5"><i class="fas fa-triangle-exclamation"></i> ' + msg.replace(/</g,'&lt;') + '</span>'; };
+
+        let G;
+        try { G = await import("./auth-guard.js"); }
+        catch (e) { showError("Could not load auth-guard.js. Put it in the same folder as this page and open the site through your server (not by double-clicking the file). Details: " + e.message); throw e; }
+        const { requireApproved, db, keyOf } = G;
+
+        // Add new lessons here as you upload more videos to YouTube (Unlisted)
+        const curriculumData = {
+            1: { week: "Week 1: Python Basics & Logic", title: "Installation & First Code", videoId: "OJWn8Zxdk30",
+                 notes: "Set up Python and your code editor, understand how the Python interpreter executes scripts, and write your first print() program." },
+            2: { week: "Week 1: Python Basics & Logic", title: "Variables & Data Types", videoId: "kLBRF10q1b4",
+                 notes: "Learn how to store values in variables and work with strings, integers, floats, and booleans." }
+        };
+
+        const currentDay = Number(new URLSearchParams(window.location.search).get('day')) || 1;
+        const lesson = curriculumData[currentDay];
+        let completedDays = [];
+        let studentRef = null;
+
+        function refreshCompleteButton() {
+            const btn = document.getElementById('completeBtn');
+            const done = completedDays.includes(currentDay);
+            btn.classList.toggle('completed', done);
+            btn.innerHTML = done ? '<i class="fas fa-check"></i> Completed' : '<i class="far fa-check-circle"></i> Mark Day Complete';
+        }
+
+        window.toggleDayComplete = async function () {
+            const btn = document.getElementById('completeBtn');
+            const before = [...completedDays];
+            completedDays = completedDays.includes(currentDay)
+                ? completedDays.filter(d => d !== currentDay)
+                : [...completedDays, currentDay];
+            refreshCompleteButton();
+            btn.disabled = true;
+            try {
+                await set(studentRef, completedDays);
+                localStorage.setItem('cipher_completed_days', JSON.stringify(completedDays));
+            } catch (err) {
+                console.error(err);
+                completedDays = before;          // roll back if the save failed
+                refreshCompleteButton();
+                alert("Could not save progress: " + (err.code || err.message));
+            }
+            btn.disabled = false;
+        };
+
+        requireApproved(({ user, data }) => {
+            if (!lesson) { window.location.replace("course-details.html"); return; }
+
+            completedDays = Array.isArray(data.completedDays) ? data.completedDays.filter(Number.isFinite) : [];
+            studentRef = ref(db, `students/${keyOf(user.email)}/completedDays`);
+
+            document.title = `Day ${currentDay}: ${lesson.title} | Cipher Excellence`;
+            document.getElementById('lessonMeta').textContent = `${lesson.week} • Day ${currentDay}`;
+            document.getElementById('lessonTitle').textContent = lesson.title;
+            document.getElementById('lessonNotes').textContent = lesson.notes;
+
+            // Video only loads for logged-in, approved students
+            document.getElementById('videoFrame').innerHTML =
+                `<iframe src="https://www.youtube.com/embed/${lesson.videoId}?rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            if (curriculumData[currentDay - 1]) prevBtn.href = `video-player.html?day=${currentDay - 1}`;
+            else prevBtn.classList.add('disabled');
+            if (curriculumData[currentDay + 1]) nextBtn.href = `video-player.html?day=${currentDay + 1}`;
+            else { nextBtn.textContent = "More Days Coming Soon"; nextBtn.classList.add('disabled'); }
+
+            refreshCompleteButton();
+        }, showError);
+    </script>
+</body>
+</html>

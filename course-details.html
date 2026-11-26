@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Zero to Hero | Cipher Excellence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg-main:#090d16; --bg-surface:#111827; --bg-hover:#1e293b; --gold-primary:#d4af37; --gold-light:#f3e5ab; --text-main:#f8fafc; --text-muted:#94a3b8; --border-subtle:rgba(212,175,55,.22); --success:#10b981; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Roboto,sans-serif; }
+        body { background-color:var(--bg-main); color:var(--text-main); }
+        .course-header { background:radial-gradient(circle at top,#1e293b 0%,#090d16 100%); border-bottom:1px solid var(--border-subtle); padding:64px 20px 48px; text-align:center; position:relative; }
+        .back-btn { position:absolute; top:20px; left:20px; background:rgba(212,175,55,.12); border:1px solid var(--border-subtle); color:var(--gold-primary); padding:8px 16px; border-radius:20px; text-decoration:none; font-weight:700; font-size:.9rem; transition:.25s; }
+        .back-btn:hover { background:var(--gold-primary); color:#090d16; }
+        .course-header h1 { font-size:2.3rem; color:var(--gold-primary); margin-bottom:10px; letter-spacing:.5px; }
+        .subtitle { font-size:1.05rem; color:var(--text-muted); max-width:620px; margin:0 auto 18px; }
+        .progress-summary { display:inline-block; background:rgba(212,175,55,.12); border:1px solid var(--border-subtle); color:var(--gold-light); padding:6px 18px; border-radius:20px; font-size:.88rem; font-weight:700; }
+        .container { max-width:900px; margin:30px auto 60px; padding:0 20px; }
+        .week-title { color:var(--gold-primary); margin:40px 0 18px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle); font-size:1.35rem; }
+        .lesson-list { display:flex; flex-direction:column; gap:14px; }
+        .day-card { background:var(--bg-surface); border:1px solid var(--border-subtle); border-left:5px solid var(--gold-primary); padding:18px 22px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; transition:transform .2s,background .2s; cursor:pointer; }
+        .day-card:hover:not(.locked) { transform:translateX(6px); background:var(--bg-hover); }
+        .day-card.completed { border-left-color:var(--success); }
+        .day-card.completed .status-icon { color:var(--success); }
+        .day-card.locked { opacity:.55; cursor:not-allowed; border-left-color:#334155; }
+        .day-label { font-weight:800; color:var(--gold-primary); font-size:.82rem; margin-bottom:4px; text-transform:uppercase; letter-spacing:1px; }
+        .topic-title { font-size:1.08rem; font-weight:600; color:var(--text-main); }
+        .status-icon { font-size:1.2rem; color:var(--gold-primary); }
+        .project-card { background:linear-gradient(135deg,rgba(212,175,55,.14) 0%,rgba(17,24,39,.95) 100%); border:1.5px solid var(--gold-primary); padding:28px; border-radius:15px; text-align:center; margin-top:8px; cursor:pointer; transition:.25s; }
+        .project-card:hover:not(.locked) { box-shadow:0 10px 28px rgba(212,175,55,.18); transform:translateY(-2px); }
+        .project-card.locked { opacity:.55; cursor:not-allowed; }
+        .project-card.completed { border-color:var(--success); }
+        .project-badge { background:var(--gold-primary); color:#090d16; display:inline-block; padding:5px 15px; border-radius:20px; font-size:.78rem; font-weight:800; margin-bottom:10px; letter-spacing:.5px; }
+        .project-title { font-size:1.35rem; font-weight:700; color:var(--gold-light); margin-bottom:8px; }
+        .project-desc { color:var(--text-muted); font-size:.95rem; max-width:680px; margin:0 auto; line-height:1.5; }
+        #loading { text-align:center; color:var(--text-muted); padding:60px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="course-header">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+        <h1>Python Zero to Hero</h1>
+        <p class="subtitle">A 30-day structured journey from basic syntax to real-world AI applications.</p>
+        <div class="progress-summary" id="progressSummary">0 / 30 Days Completed</div>
+    </div>
+
+    <div class="container" id="curriculum"><div id="loading"><i class="fas fa-circle-notch fa-spin"></i> Checking your access...</div></div>
+
+    <script>
+        // Add day numbers here as you upload more videos
+        const publishedDays = [1, 2];
+
+        const weeks = [
+            { title: "Week 1: Python Basics & Logic", days: [[1,"Installation & First Code"],[2,"Variables & Data Types"],[3,"Control Flow (If/Else)"],[4,"Loops (For & While)"],[5,"Functions & Scope"],[6,"Data Structures (Lists/Dicts)"]],
+              project: [7,"WEEK 1 PROJECT","ATM Banking Simulation","Build a CLI Banking System using loops, functions, and logic to handle deposits, withdrawals, and PIN verification."] },
+            { title: "Week 2: OOP & File Handling", days: [[8,"File Handling (Read/Write)"],[9,"OOP: Classes & Objects"],[10,"OOP: Inheritance & Polymorphism"],[11,"Exception Handling (Try/Except)"],[12,"Modules & Pip (Libraries)"],[13,"Working with Dates & Time"]],
+              project: [14,"WEEK 2 PROJECT","Library Management System","A complete system using OOP to manage books, members, and due dates, saving data permanently to text files."] },
+            { title: "Week 3: Data Handling & APIs", days: [[15,"Working with CSV & JSON"],[16,"Intro to Pandas (Data Analysis)"],[17,"Data Visualization (Matplotlib)"],[18,"Web Scraping (BeautifulSoup)"],[19,"Understanding APIs (Requests)"],[20,"Virtual Environments"]],
+              project: [21,"WEEK 3 PROJECT","Live Weather Dashboard","Fetch real-time weather data from an API and visualize temperature trends using Matplotlib."] },
+            { title: "Week 4: Databases & Applications", days: [[22,"Intro to SQL & Databases"],[23,"SQLite with Python"],[24,"Building GUIs (Tkinter Basics)"],[25,"Advanced GUI Widgets"],[26,"Connecting GUI to Database"],[27,"Building an Executable (.exe)"]],
+              project: [28,"WEEK 4 PROJECT","Student Management System","A full desktop application with a login screen, dashboard, and database to Add, Delete, and Update student records."] },
+            { title: "Final Capstone", days: [[29,"Code Optimization & Git"]],
+              project: [30,"FINAL GRADUATION PROJECT","AI Chatbot Assistant","Combine everything to build a smart assistant that answers questions, fetches weather data, and saves chat logs to a database."] }
+        ];
+
+        function buildCurriculum() {
+            document.getElementById('curriculum').innerHTML = weeks.map(w => `
+                <h2 class="week-title">${w.title.replace(/&/g,'&amp;')}</h2>
+                <div class="lesson-list">
+                    ${w.days.map(([d,t]) => `
+                    <div class="day-card" data-day="${d}" onclick="openLesson(${d})">
+                        <div><div class="day-label">Day ${d}</div><div class="topic-title">${t.replace(/&/g,'&amp;')}</div></div>
+                        <div class="status-icon"><i class="fas fa-lock"></i></div>
+                    </div>`).join('')}
+                    <div class="project-card" data-day="${w.project[0]}" onclick="openLesson(${w.project[0]})">
+                        <div class="project-badge">${w.project[1]}</div>
+                        <div class="project-title">Day ${w.project[0]}: ${w.project[2]}</div>
+                        <p class="project-desc">${w.project[3]}</p>
+                    </div>
+                </div>`).join('');
+        }
+
+        function syncCurriculumUI(completedDays) {
+            document.getElementById('progressSummary').textContent = `${completedDays.length} / 30 Days Completed`;
+            document.querySelectorAll('[data-day]').forEach(card => {
+                const day = Number(card.dataset.day);
+                const iconEl = card.querySelector('.status-icon');
+                card.classList.remove('completed', 'locked');
+                if (!publishedDays.includes(day)) {
+                    card.classList.add('locked');
+                    if (iconEl) iconEl.innerHTML = '<i class="fas fa-lock"></i>';
+                } else if (completedDays.includes(day)) {
+                    card.classList.add('completed');
+                    if (iconEl) iconEl.innerHTML = '<i class="fas fa-check-circle"></i>';
+                } else if (iconEl) {
+                    iconEl.innerHTML = '<i class="fas fa-play-circle"></i>';
+                }
+            });
+        }
+
+        function openLesson(day) {
+            if (!publishedDays.includes(day)) { alert(`Day ${day} is coming soon! Complete the available lessons first.`); return; }
+            window.location.href = `video-player.html?day=${day}`;
+        }
+    </script>
+
+    <script type="module">
+        const showError = (msg) => { document.getElementById('curriculum').innerHTML = '<div id="loading" style="color:#f87171"><i class="fas fa-triangle-exclamation"></i> ' + msg.replace(/</g,'&lt;') + '</div>'; };
+        let G;
+        try { G = await import("./auth-guard.js"); }
+        catch (e) { showError("Could not load auth-guard.js. Put it in the same folder as this page and open the site through your server. Details: " + e.message); throw e; }
+        const { requireApproved } = G;
+
+        requireApproved(({ data }) => {
+            buildCurriculum();
+            const fromDb = Array.isArray(data.completedDays) ? data.completedDays.filter(Number.isFinite) : [];
+            const cached = JSON.parse(localStorage.getItem('cipher_completed_days') || '[]');
+            const days = [...new Set([...fromDb, ...cached])];
+            localStorage.setItem('cipher_completed_days', JSON.stringify(days));
+            syncCurriculumUI(days);
+        }, showError);
+    </script>
+</body>
+</html>

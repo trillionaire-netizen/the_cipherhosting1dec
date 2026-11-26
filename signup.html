@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | CIPHER</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #3b82f6;
+            --gold: #d4af37;
+            --cipher-orange: #f59e0b;
+            --text-dark: #f8fafc;
+            --text-light: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        a { text-decoration: none; cursor: pointer; color: inherit; }
+
+        #neural-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #111 0%, #000 90%);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 5%;
+            height: 80px;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .back-link {
+            color: var(--text-light);
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-link:hover { color: var(--gold); }
+
+        .auth-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 5%;
+            z-index: 10;
+        }
+
+        .auth-card {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.95);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.2);
+        }
+
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-header h2 { font-size: 2rem; margin-bottom: 10px; color: white; }
+        .auth-header p { color: var(--text-light); font-size: 0.95rem; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; color: var(--text-light); margin-bottom: 8px; font-size: 0.9rem; }
+
+        .form-input, select.form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        select.form-input option { background-color: #000; color: white; }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .otp-input {
+            text-align: center;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: 14px;
+            font-family: monospace;
+        }
+
+        .phone-group { display: flex; gap: 10px; }
+        .country-code {
+            width: 70px;
+            text-align: center;
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+            background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%);
+            color: black;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .btn-resend {
+            width: 100%;
+            padding: 11px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--gold);
+            margin-top: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-resend:hover:not(:disabled) { background: rgba(212, 175, 55, 0.1); }
+        .btn-resend:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .auth-footer { text-align: center; margin-top: 25px; font-size: 0.9rem; color: var(--text-light); }
+        .auth-footer a { color: var(--gold); font-weight: 600; }
+
+        .step { display: none; animation: slideIn 0.5s ease forwards; }
+        .step.active { display: block; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        .step-back { color: #666; font-size: 0.9rem; cursor: pointer; margin-bottom: 15px; display: inline-block; }
+        .step-back:hover { color: white; }
+
+        @media (max-width: 768px) { .auth-container { padding-top: 80px; } }
+    </style>
+</head>
+<body>
+
+    <canvas id="neural-canvas"></canvas>
+
+    <header>
+        <a href="index.html" class="logo">CIPHER</a>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </header>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div id="step-1" class="step active">
+                <div class="auth-header"><h2>SIGN UP</h2><p>Let's start with your basic details.</p></div>
+                <form id="form-step-1">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="full-name" class="form-input" placeholder="eg. Alex" required></div>
+                    <div class="form-group"><label>Gender</label><select id="gender" class="form-input" required><option value="" disabled selected>Select Gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <div class="phone-group">
+                            <input type="text" class="form-input country-code" value="+91" disabled>
+                            <input type="tel" id="phone" class="form-input" placeholder="Enter 10 digit number" maxlength="10" pattern="[0-9]{10}" required style="flex: 1;">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">Next</button>
+                </form>
+                <div class="auth-footer">Already have an account? <a href="login.html">Log In</a></div>
+            </div>
+
+            <div id="step-2" class="step">
+                <div onclick="goToStep(1)" class="step-back">Edit Details</div>
+                <div class="auth-header"><h2>SECURE ACCESS</h2><p>We'll send a 4-digit OTP to verify your email.</p></div>
+                <form id="form-step-2">
+                    <div class="form-group"><label>Email Address</label><input type="email" id="email" class="form-input" placeholder="alex@example.com" required></div>
+                    <div class="form-group"><label>Create Password</label><input type="password" id="password" class="form-input" placeholder="••••••••" minlength="6" required></div>
+                    <button type="submit" id="btn-send-otp" class="btn-submit">Send 4-Digit OTP</button>
+                </form>
+            </div>
+
+            <div id="step-3" class="step">
+                <div onclick="goToStep(2)" class="step-back">Change Email</div>
+                <div class="auth-header">
+                    <h2 style="color: var(--gold);">Verify Email</h2>
+                    <p>Enter the 4-digit OTP sent to<br><strong id="display-email" style="color:white;"></strong></p>
+                </div>
+                <form id="form-step-3">
+                    <div class="form-group">
+                        <input type="text" id="otp-input" class="form-input otp-input" placeholder="••••" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required>
+                    </div>
+                    <button type="submit" id="btn-final-submit" class="btn-submit">Verify &amp; Create Account</button>
+                    <button type="button" id="btn-resend-otp" class="btn-resend">Resend 4-Digit OTP</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        // Paste your EmailJS Public Key from Account -> General
+        const EMAILJS_CONFIG = {
+            PUBLIC_KEY: "kAkkVVlTupfgXRNrp",
+            SERVICE_ID: "service_3ei8ept",
+            TEMPLATE_ID: "template_rtebgvf"
+        };
+        emailjs.init({ publicKey: EMAILJS_CONFIG.PUBLIC_KEY });
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAAUfOXKACQRsBN_oXrxTrLkJsMEjp-1o",
+            authDomain: "cipher-bdfdc.firebaseapp.com",
+            databaseURL: "https://cipher-bdfdc-default-rtdb.firebaseio.com",
+            projectId: "cipher-bdfdc",
+            storageBucket: "cipher-bdfdc.firebasestorage.app",
+            messagingSenderId: "179323811306",
+            appId: "1:179323811306:web:38aabade824a6236c4ae93",
+            measurementId: "G-8TDQS0XZLQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        let userData = { name: "", gender: "", phone: "", email: "", password: "" };
+        let generatedOtp = null;
+        let otpExpiresAt = 0;
+
+        window.goToStep = function(step) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById('step-' + step).classList.add('active');
+        };
+
+        function generateFourDigitOtp() {
+            const array = new Uint32Array(1);
+            crypto.getRandomValues(array);
+            return String(1000 + (array[0] % 9000));
+        }
+
+        async function dispatchOtpEmail() {
+            generatedOtp = generateFourDigitOtp();
+            otpExpiresAt = Date.now() + 15 * 60 * 1000;
+
+            const expiryTime = new Date(otpExpiresAt).toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            await emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+                email: userData.email,
+                passcode: generatedOtp,
+                time: expiryTime
+            });
+        }
+
+        document.getElementById('form-step-1').addEventListener('submit', (e) => {
+            e.preventDefault();
+            userData.name = document.getElementById('full-name').value.trim();
+            userData.gender = document.getElementById('gender').value;
+            userData.phone = "+91" + document.getElementById('phone').value.trim();
+            goToStep(2);
+        });
+
+        document.getElementById('form-step-2').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-send-otp');
+            userData.email = document.getElementById('email').value.trim().toLowerCase();
+            userData.password = document.getElementById('password').value;
+
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Sending OTP...';
+            btn.disabled = true;
+
+            try {
+                await dispatchOtpEmail();
+                document.getElementById('display-email').innerText = userData.email;
+                document.getElementById('otp-input').value = '';
+                goToStep(3);
+                document.getElementById('otp-input').focus();
+            } catch (err) {
+                console.error("EmailJS Error:", err);
+                alert("Failed to send OTP: " + (err.text || err.message || "Check your EmailJS Public Key."));
+            } finally {
+                btn.innerHTML = 'Send 4-Digit OTP';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-resend-otp').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-resend-otp');
+            btn.disabled = true;
+            btn.textContent = "Sending...";
+
+            try {
+                await dispatchOtpEmail();
+                alert("New 4-digit OTP sent to " + userData.email);
+            } catch (err) {
+                alert("Could not resend OTP: " + (err.text || err.message));
+            }
+
+            let cooldown = 30;
+            const timer = setInterval(() => {
+                btn.textContent = `Resend OTP in ${cooldown}s`;
+                cooldown--;
+                if (cooldown < 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = "Resend 4-Digit OTP";
+                }
+            }, 1000);
+        });
+
+        document.getElementById('form-step-3').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const enteredOtp = document.getElementById('otp-input').value.trim();
+            const btn = document.getElementById('btn-final-submit');
+
+            if (!generatedOtp || Date.now() > otpExpiresAt) {
+                alert("OTP expired. Click 'Resend 4-Digit OTP' to get a new code.");
+                return;
+            }
+
+            if (enteredOtp !== generatedOtp) {
+                alert("Incorrect 4-digit OTP. Please try again.");
+                return;
+            }
+
+            btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            try {
+                // Create Firebase Auth user only after 4-digit OTP is verified
+                await createUserWithEmailAndPassword(auth, userData.email, userData.password);
+
+                // Store details locally so payment.html passes them to admin for approval
+                localStorage.setItem("userEmail", userData.email);
+                localStorage.setItem("userName", userData.name);
+                localStorage.setItem("userPhone", userData.phone);
+                window.location.href = 'payment.html';
+
+            } catch (error) {
+                console.error("Signup Error:", error);
+                if (error.code === 'auth/email-already-in-use') {
+                    localStorage.setItem("userEmail", userData.email);
+                    alert("Account already created! Redirecting to payment...");
+                    window.location.href = 'payment.html';
+                } else {
+                    alert("Error: " + error.message);
+                }
+                btn.innerHTML = 'Verify & Create Account';
+                btn.disabled = false;
+            }
+        });
+    </script>
+
+    <script>
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let snakes = [];
+        let config = { snakeCount: 2, speed: 4, turnChance: 0.03, tailLength: 120, baseWidth: 8, glowStrength: 35 };
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            snakes = []; for (let i = 0; i < config.snakeCount; i++) snakes.push(new GoldenSnake());
+        }
+        window.addEventListener('resize', resize);
+        class GoldenSnake {
+            constructor() { this.reset(); this.sparkles = []; }
+            reset() { this.x = Math.random() * width; this.y = Math.random() * height; this.dir = Math.floor(Math.random() * 4); this.updateVelocity(); this.trail = []; }
+            updateVelocity() {
+                if (this.dir === 0) { this.vx = config.speed; this.vy = 0; }
+                else if (this.dir === 1) { this.vx = 0; this.vy = config.speed; }
+                else if (this.dir === 2) { this.vx = -config.speed; this.vy = 0; }
+                else if (this.dir === 3) { this.vx = 0; this.vy = -config.speed; }
+            }
+            update() {
+                this.trail.push({ x: this.x, y: this.y });
+                if (this.trail.length > config.tailLength) this.trail.shift();
+                this.x += this.vx; this.y += this.vy;
+                if (Math.random() < config.turnChance) { this.dir = (this.dir + (Math.random() > 0.5 ? 1 : 3)) % 4; this.updateVelocity(); }
+                if (this.x < 0) { this.x = width; this.trail = []; } if (this.x > width) { this.x = 0; this.trail = []; }
+                if (this.y < 0) { this.y = height; this.trail = []; } if (this.y > height) { this.y = 0; this.trail = []; }
+            }
+            draw() {
+                if (this.trail.length < 2) return;
+                ctx.lineCap = 'round'; ctx.lineWidth = config.baseWidth;
+                for (let i = 0; i < this.trail.length - 1; i++) {
+                    const point = this.trail[i]; const nextPoint = this.trail[i + 1];
+                    if (Math.abs(point.x - nextPoint.x) + Math.abs(point.y - nextPoint.y) > 50) continue;
+                    ctx.beginPath(); ctx.moveTo(point.x, point.y); ctx.lineTo(nextPoint.x, nextPoint.y);
+                    ctx.strokeStyle = `hsl(45, 100%, ${15 + (i / this.trail.length) * 35}%)`; ctx.stroke();
+                }
+            }
+        }
+        resize();
+        function animate() { ctx.clearRect(0, 0, width, height); snakes.forEach(s => { s.update(); s.draw(); }); requestAnimationFrame(animate); }
+        animate();
+    </script>
+</body>
+</html>

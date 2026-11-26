@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Payment | CIPHER</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--cipher-orange:#f59e0b;--gold:#d4af37;--green:#10b981;--bg-dark:#030303;--text-dark:#f8fafc;--text-light:#94a3b8}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,sans-serif}
+html{scroll-behavior:smooth;background:var(--bg-dark)}
+body{background:var(--bg-dark);color:var(--text-dark);overflow-x:hidden;min-height:100vh;display:flex;flex-direction:column}
+a{text-decoration:none;cursor:pointer}
+#ambient-glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 50% 30%,rgba(245,158,11,.06) 0%,transparent 70%)}
+
+/* header (same as index) */
+header{display:flex;align-items:center;justify-content:space-between;background:rgba(3,3,3,.85);backdrop-filter:blur(12px);padding:15px 5%;height:70px;position:sticky;top:0;z-index:1000;border-bottom:1px solid rgba(255,255,255,.05)}
+.header-logo{font-size:1.8rem;font-weight:900;color:#fff;letter-spacing:2px}
+.btn{padding:12px 28px;border-radius:30px;font-weight:700;transition:all .3s ease;cursor:pointer;display:inline-block;text-align:center;border:none;font-size:.95rem}
+.btn-primary{background:linear-gradient(135deg,var(--cipher-orange) 0%,#b45309 100%);color:#fff;box-shadow:0 4px 15px rgba(245,158,11,.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(245,158,11,.4)}
+.btn-primary:disabled{opacity:.7;cursor:not-allowed;transform:none}
+.btn-secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.2)}
+.btn-secondary:hover{background:#fff;color:#000}
+
+/* same animation system as index */
+.animate-trigger{opacity:0;will-change:transform,opacity;transition:opacity 1.2s cubic-bezier(.16,1,.3,1),transform 1.2s cubic-bezier(.16,1,.3,1)}
+.slide-left{transform:translateX(-80px)}
+.slide-right{transform:translateX(80px)}
+.fade-up{transform:translateY(60px)}
+.scale-up{transform:scale(.7)}
+.is-visible{opacity:1;transform:translate(0,0) scale(1)}
+
+main{flex:1;display:flex;align-items:center;justify-content:center;gap:60px;padding:60px 5%;flex-wrap:wrap}
+.logo-side{width:100%;max-width:520px;filter:drop-shadow(0 10px 15px rgba(0,0,0,.5))}
+.logo-side p{margin-top:24px;color:var(--text-light);font-size:1.1rem;line-height:1.6}
+
+.pay-card{background:rgba(10,10,10,.7);backdrop-filter:blur(10px);border-radius:24px;border:1px solid rgba(255,255,255,.05);width:100%;max-width:420px;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.pay-card:hover{border-color:rgba(245,158,11,.3);box-shadow:0 15px 35px rgba(0,0,0,.5),0 0 20px rgba(245,158,11,.1)}
+.card-header{padding:24px;text-align:center;border-bottom:1px dashed rgba(255,255,255,.1);background:rgba(245,158,11,.04)}
+.secure-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.1);color:var(--green);padding:5px 12px;border-radius:20px;font-size:.8rem;font-weight:700;border:1px solid rgba(16,185,129,.2);margin-bottom:10px}
+.total-amount{font-size:2.5rem;font-weight:800;letter-spacing:-1px}
+.currency{color:var(--cipher-orange);font-size:1.5rem;vertical-align:top;margin-right:2px}
+.card-sub{font-size:.9rem;color:#888}
+.card-body{padding:28px}
+.order-summary{background:rgba(255,255,255,.03);padding:15px;border-radius:12px;margin-bottom:22px}
+.item-row{display:flex;justify-content:space-between;margin-bottom:5px;font-size:.9rem;color:var(--text-light)}
+.item-row.total{color:var(--cipher-orange);font-weight:700}
+.qr-box{background:#fff;padding:8px;border-radius:14px;width:164px;height:164px;margin:0 auto 14px}
+.qr-box img{width:100%;height:100%;object-fit:contain}
+.upi-wrap{text-align:center}
+.upi-pill{display:inline-block;background:#111;border:1px solid #333;color:var(--cipher-orange);padding:6px 15px;border-radius:8px;font-family:monospace;font-size:.95rem;cursor:pointer}
+.input-area{position:relative;margin-top:20px}
+.input-area i{position:absolute;left:15px;top:15px;color:#666}
+input{width:100%;padding:13px 12px 13px 40px;background:rgba(0,0,0,.5);border:1px solid #262626;border-radius:12px;color:#fff;font-size:1rem;letter-spacing:1px}
+input:focus{outline:none;border-color:var(--cipher-orange)}
+.hint{font-size:.78rem;color:#666;margin-top:8px;min-height:1.2em}
+.hint.err{color:#ef4444}
+.btn-pay{width:100%;margin-top:14px}
+.state{text-align:center;padding:10px 0}
+.state i{font-size:3rem;color:var(--cipher-orange);margin-bottom:15px}
+.state h2{margin-bottom:10px}
+.state p{color:var(--text-light);line-height:1.6;font-size:.95rem}
+.state .btn{margin-top:22px;display:block}
+
+footer{background:#000;border-top:1px solid rgba(255,255,255,.05);padding:28px 5%;color:#555;font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media(max-width:968px){main{flex-direction:column;gap:36px;text-align:center}}
+@media(prefers-reduced-motion:reduce){.animate-trigger{transition:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="ambient-glow"></div>
+
+<svg width="0" height="0" style="position:absolute;visibility:hidden;">
+<defs>
+<linearGradient id="silver" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+<linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter>
+<g id="master-cipher-logo">
+<text x="10" y="140" font-family="'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="95px" fill="url(#silver)" letter-spacing="2px">CIPHER</text>
+<g transform="translate(420, 60)" filter="url(#glow)">
+<polygon points="10,0 45,0 120,110 85,110" fill="url(#gold)"/>
+<path d="M 120 0 L 85 0 L 55 35 Q -150 160 -410 140 Q -150 120 70 20 Z" fill="url(#gold)"/>
+</g>
+</g>
+</defs>
+</svg>
+
+<header>
+  <a href="index.html" class="header-logo">CIPHER</a>
+  <a href="login.html" class="btn btn-secondary">Student Log In</a>
+</header>
+
+<main>
+  <div class="logo-side animate-trigger slide-left">
+    <svg viewBox="0 0 650 200" width="100%" height="100%" style="overflow:visible;"><use href="#master-cipher-logo"></use></svg>
+    <p>One last step. Pay once, send us your UTR, and your 30-day Python, SQL and Git journey unlocks after approval.</p>
+  </div>
+
+  <div class="pay-card animate-trigger slide-right" style="transition-delay:.15s">
+    <div class="card-header">
+      <div class="secure-badge"><i class="fas fa-lock"></i> SSL SECURE</div>
+      <div class="total-amount"><span class="currency">₹</span>169.00</div>
+      <div class="card-sub">Lifetime Access</div>
+    </div>
+    <div class="card-body" id="cardBody">
+      <div id="payment-view">
+        <div class="order-summary">
+          <div class="item-row"><span style="color:#fff">Python Zero to Hero</span><span>₹4,999</span></div>
+          <div class="item-row" style="color:var(--green)"><span>Scholarship</span><span>-₹4,830</span></div>
+          <hr style="border:0;border-top:1px dashed #444;margin:10px 0">
+          <div class="item-row total"><span>Total</span><span>₹169</span></div>
+        </div>
+
+        <div class="upi-wrap">
+          <div class="qr-box"><img id="qrImg" alt="Pay via UPI QR"></div>
+          <div class="upi-pill" id="upiPill" title="Tap to copy"><span id="upiText"></span> <i class="fas fa-copy"></i></div>
+        </div>
+
+        <form id="paymentForm" novalidate>
+          <div class="input-area">
+            <i class="fas fa-receipt"></i>
+            <input type="text" id="utr" placeholder="12-digit UTR Ref No." inputmode="numeric" maxlength="12" autocomplete="off" required>
+          </div>
+          <div class="hint" id="hint">Find the UTR / UPI Ref No. in your payment app after paying.</div>
+          <button type="submit" class="btn btn-primary btn-pay" id="payBtn">Submit for verification</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div>&copy; 2026 Cipher Institute. All rights reserved.</div>
+  <div>Verification usually takes 1–2 hours.</div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDAAUfOXKACQRsBN_oXrxTrLkJsMEjp-1o",
+  authDomain: "cipher-bdfdc.firebaseapp.com",
+  databaseURL: "https://cipher-bdfdc-default-rtdb.firebaseio.com",
+  projectId: "cipher-bdfdc",
+  storageBucket: "cipher-bdfdc.firebasestorage.app",
+  messagingSenderId: "179323811306",
+  appId: "1:179323811306:web:38aabade824a6236c4ae93",
+  measurementId: "G-8TDQS0XZLQ"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const UPI_ID = "9644406653-3@ybl", AMOUNT = 169;
+const keyOf = e => e.trim().toLowerCase().replace(/\./g, ',');
+
+/* QR: the whole UPI link must be URL-encoded, otherwise the & params are cut off */
+const upiLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent("Cipher Institute")}&am=${AMOUNT}&cu=INR`;
+document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(upiLink)}`;
+document.getElementById('upiText').textContent = UPI_ID;
+document.getElementById('upiPill').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(UPI_ID); hint('UPI ID copied.'); } catch { hint('Copy failed. Select and copy manually.', true); }
+});
+
+function hint(msg, isErr) { const h = document.getElementById('hint'); h.textContent = msg; h.classList.toggle('err', !!isErr); }
+function showState(icon, title, text, linkText, linkHref) {
+  const body = document.getElementById('cardBody');
+  body.replaceChildren();
+  const d = document.createElement('div'); d.className = 'state';
+  d.innerHTML = `<i class="fas ${icon}"></i><h2></h2><p></p><a class="btn btn-secondary"></a>`;
+  d.querySelector('h2').textContent = title;
+  d.querySelector('p').textContent = text;          // textContent = no XSS
+  const a = d.querySelector('a'); a.textContent = linkText; a.href = linkHref;
+  body.appendChild(d);
+}
+
+let activeEmail = localStorage.getItem("userEmail") || "";
+let authReady = false;
+onAuthStateChanged(auth, async (user) => {
+  authReady = true;
+  if (!user || !user.email) { window.location.href = "login.html"; return; }
+  activeEmail = user.email;
+  localStorage.setItem("userEmail", user.email);
+  try {  // already approved or already pending? don't let them resubmit
+    const snap = await get(ref(db, 'students/' + keyOf(user.email)));
+    const s = snap.val();
+    if (s && (s.paid === true || s.status === 'approved')) showState('fa-circle-check', 'Already enrolled', 'Your payment is verified. You can log in and start learning.', 'Go to Login', 'login.html');
+    else if (s && s.status === 'pending_verification') showState('fa-clock', 'Verification pending', `UTR ${s.utr} is waiting for approval. This usually takes 1–2 hours.`, 'Back to Login', 'login.html');
+  } catch (e) { console.warn(e); }
+});
+
+document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('payBtn');
+  const utr = document.getElementById('utr').value.trim();
+
+  if (!/^\d{12}$/.test(utr)) { hint('UTR must be exactly 12 digits.', true); return; }
+  if (!authReady || !activeEmail) { hint('Session not ready. Please log in again.', true); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving UTR...';
+
+  try {
+    const key = keyOf(activeEmail);
+    await update(ref(db, 'students/' + key), {
+      email: activeEmail.toLowerCase(),
+      utr: utr,
+      amountPaid: AMOUNT,
+      paid: false,
+      enrolled: false,
+      paymentDate: new Date().toISOString(),
+      status: "pending_verification"
+    });
+    showState('fa-clock', 'Verification pending', `We received UTR ${utr}. Allow 1–2 hours for manual verification. Once approved, you can log in.`, 'Back to Login', 'login.html');
+  } catch (err) {
+    console.error(err);
+    hint('Could not save: ' + (err.code || '') + ' ' + err.message, true);
+    btn.disabled = false;
+    btn.textContent = 'Try again';
+  }
+});
+
+/* same reveal observer as index */
+const observer = new IntersectionObserver((entries, obs) => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); obs.unobserve(en.target); } });
+}, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+document.querySelectorAll('.animate-trigger').forEach(el => observer.observe(el));
+setTimeout(() => document.querySelectorAll('main .animate-trigger').forEach(el => el.classList.add('is-visible')), 50);
+</script>
+</body>
+</html>

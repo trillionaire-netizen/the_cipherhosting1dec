@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Excellence | Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- RESET & BASICS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #090d16;
+            --bg-surface: #111827;
+            --bg-hover: #1e293b;
+            --gold-primary: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(212, 175, 55, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- 1. HEADER --- */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-surface);
+            padding: 0 24px;
+            height: 64px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .left-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            padding: 5px;
+            transition: transform 0.3s ease;
+        }
+
+        .bar {
+            width: 24px;
+            height: 2.5px;
+            background-color: var(--gold-primary);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active {
+            transform: rotate(90deg);
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--gold-primary);
+        }
+
+        .logo span {
+            color: var(--text-main);
+            font-weight: 400;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-left: 6px;
+        }
+
+        .profile-circle {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #d4af37, #aa7c11);
+            color: #090d16;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
+        }
+
+        /* --- 2. SIDEBAR NAVIGATION --- */
+        .sidebar {
+            position: fixed;
+            top: 64px;
+            left: -260px;
+            width: 250px;
+            height: calc(100vh - 64px);
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-subtle);
+            transition: left 0.3s ease;
+            padding-top: 14px;
+            z-index: 90;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .nav-item {
+            padding: 13px 24px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: var(--bg-hover);
+            color: var(--gold-primary);
+        }
+
+        .icon {
+            width: 20px;
+            text-align: center;
+            color: var(--gold-primary);
+        }
+
+        .submenu {
+            display: none;
+            background-color: rgba(0, 0, 0, 0.25);
+            border-left: 3px solid var(--gold-primary);
+        }
+
+        .submenu .nav-item {
+            padding-left: 48px;
+            font-size: 0.9rem;
+        }
+
+        /* --- 3. MAIN CONTENT --- */
+        main {
+            padding: 32px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .welcome-banner {
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .welcome-banner h1 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        .welcome-banner p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .video-container {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: radial-gradient(circle at center, #1e293b 0%, #05080f 100%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .play-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(212, 175, 55, 0.15);
+            border: 2px solid var(--gold-primary);
+            color: var(--gold-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .video-container:hover .play-btn {
+            transform: scale(1.08);
+            background: var(--gold-primary);
+            color: #090d16;
+        }
+
+        .video-caption {
+            position: absolute;
+            bottom: 16px;
+            color: var(--gold-light);
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        .section-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            color: var(--gold-primary);
+        }
+
+        .my-courses-btn {
+            background: linear-gradient(135deg, #d4af37, #b5891b);
+            color: #090d16;
+            padding: 10px 22px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .my-courses-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.35);
+        }
+
+        /* --- 4. COURSE GRID --- */
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 24px;
+            width: 100%;
+        }
+
+        .course-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .course-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .course-card-link:hover .course-card {
+            transform: translateY(-5px);
+            border-color: var(--gold-primary);
+        }
+
+        .card-image {
+            height: 150px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-primary);
+            font-size: 2.8rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            width: fit-content;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-primary);
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background-color: #1e293b;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            width: 10%;
+            height: 100%;
+            background-color: var(--gold-primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="left-section">
+            <button class="menu-toggle" id="menuToggle" onclick="toggleMenu()" aria-label="Toggle Menu">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </button>
+            <div class="logo">CIPHER<span>EXCELLENCE</span></div>
+        </div>
+
+        <div class="profile-circle" id="userAvatar" title="Student Profile">C</div>
+    </header>
+
+    <nav class="sidebar" id="sidebar">
+        <a href="dashboard.html" class="nav-item active">
+            <span class="icon"><i class="fas fa-home"></i></span>
+            Dashboard
+        </a>
+
+        <a href="progress_report.html" class="nav-item">
+            <span class="icon"><i class="fas fa-chart-line"></i></span>
+            Progress Report
+        </a>
+
+        <a href="quiz.html" class="nav-item">
+            <span class="icon"><i class="fas fa-file-alt"></i></span>
+            Quiz
+        </a>
+
+        <div class="nav-item" onclick="toggleSubmenu()" style="cursor: pointer; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span class="icon"><i class="fas fa-book"></i></span>
+                Courses
+            </div>
+            <i id="menuArrow" class="fas fa-chevron-down" style="font-size: 0.8rem; transition: 0.3s;"></i>
+        </div>
+
+        <div id="coursesSubmenu" class="submenu">
+            <a href="course-details.html" class="nav-item">
+                Python Zero to Hero
+            </a>
+            <a href="#" class="nav-item" style="opacity: 0.5; pointer-events: none;">
+                Web Development (Soon)
+            </a>
+        </div>
+
+        <a href="settings.html" class="nav-item">
+            <span class="icon"><i class="fas fa-cog"></i></span>
+            Settings
+        </a>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 8px 0;">
+
+        <a href="#" id="logoutBtn" class="nav-item">
+            <span class="icon"><i class="fas fa-sign-out-alt" style="color: #f43f5e;"></i></span>
+            <span style="color: #f43f5e;">Logout</span>
+        </a>
+    </nav>
+
+    <main id="mainContent">
+        <div class="welcome-banner">
+            <h1 id="welcomeHeading">Welcome back to Cipher Excellence</h1>
+            <p>Pick up right where you left off in your 30-day coding journey.</p>
+        </div>
+
+        <!-- Replace YOUR_YOUTUBE_VIDEO_ID inside playIntroVideo() below -->
+        <div class="video-container" id="introPlayer" onclick="playIntroVideo()">
+            <div class="play-btn"><i class="fas fa-play" style="margin-left: 4px;"></i></div>
+            <p class="video-caption">Watch: Introduction to Cipher Excellence</p>
+        </div>
+
+        <div class="section-header">
+            <h2>Your Enrolled Courses</h2>
+            <a href="course-details.html" class="my-courses-btn">Continue Learning</a>
+        </div>
+
+        <div class="course-grid">
+            <a href="course-details.html" class="course-card-link">
+                <div class="course-card">
+                    <div class="card-image">
+                        <i class="fab fa-python"></i>
+                    </div>
+                    <div class="card-content">
+                        <span class="badge">30-Day Curriculum</span>
+                        <div class="card-title">Python: Zero to Hero</div>
+                        <div class="card-desc">Master Python fundamentals, logic building, data structures, and real-world projects in 30 structured days.</div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="pythonProgressBar"></div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <div class="course-card" style="opacity: 0.65;">
+                <div class="card-image">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="card-content">
+                    <span class="badge">Coming Soon</span>
+                    <div class="card-title">Full-Stack Web Development</div>
+                    <div class="card-desc">HTML, CSS, modern JavaScript, and backend deployment built from scratch.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('menuToggle').classList.toggle('active');
+        }
+
+        function toggleSubmenu() {
+            const submenu = document.getElementById('coursesSubmenu');
+            const arrow = document.getElementById('menuArrow');
+            const isOpen = submenu.style.display === 'block';
+            submenu.style.display = isOpen ? 'none' : 'block';
+            arrow.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function playIntroVideo() {
+            const container = document.getElementById('introPlayer');
+            // Replace 'dQw4w9WgXcQ' with your actual Unlisted YouTube Video ID
+            const videoId = 'YOUR_INTRO_VIDEO_ID';
+            if (videoId === 'YOUR_INTRO_VIDEO_ID') {
+                alert('Add your YouTube Video ID in playIntroVideo() inside dashboard.html to play your intro video!');
+                return;
+            }
+            container.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
+    </script>
+
+    <!-- Firebase Auth Integration (Paste your cipher-bdfdc config below) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAAUfOXKACQRsBN_oXrxTrLkJsMEjp-1o",
+            authDomain: "cipher-bdfdc.firebaseapp.com",
+            databaseURL: "https://cipher-bdfdc-default-rtdb.firebaseio.com",
+            projectId: "cipher-bdfdc",
+            storageBucket: "cipher-bdfdc.firebasestorage.app",
+            messagingSenderId: "179323811306",
+            appId: "1:179323811306:web:38aabade824a6236c4ae93",
+            measurementId: "G-8TDQS0XZLQ"
+        };
+
+        if (firebaseConfig.apiKey !== "AIzaSyDAAUfOXKACQRsBN_oXrxTrLkJsMEjp-1o") {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    const name = user.displayName || user.email || "Student";
+                    document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+                    document.getElementById('welcomeHeading').textContent = `Welcome back, ${name.split(' ')[0]}`;
+                } else {
+                    window.location.href = "login.html";
+                }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                await signOut(auth);
+                window.location.href = "login.html";
+            });
+        } else {
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = "login.html";
+            });
+        }
+    </script>
+
+</body>
+</html>

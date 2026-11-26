@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | CIPHER</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --gold: #d4af37; --cipher-orange: #f59e0b; --text-dark: #f8fafc; --text-light: #94a3b8; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: #000; color: var(--text-dark); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; position: relative; }
+        a { text-decoration: none; cursor: pointer; color: inherit; }
+        #neural-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 50%, #111 0%, #000 90%); }
+        header { display: flex; align-items: center; justify-content: space-between; padding: 20px 5%; height: 80px; z-index: 10; }
+        .logo { font-size: 1.8rem; font-weight: 800; color: white; letter-spacing: 1px; text-shadow: 0 0 10px rgba(212,175,55,.5); }
+        .back-link { color: var(--text-light); font-weight: 500; transition: color .3s; display: flex; align-items: center; gap: 8px; }
+        .back-link:hover { color: var(--gold); }
+        .auth-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 5%; z-index: 10; }
+        .auth-card { background: rgba(10,10,10,.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); width: 100%; max-width: 450px; padding: 40px; border-radius: 20px; border: 1px solid rgba(212,175,55,.2); box-shadow: 0 20px 50px rgba(0,0,0,.95); transition: all .3s ease; position: relative; overflow: hidden; }
+        .auth-card:hover { border-color: var(--gold); box-shadow: 0 0 40px rgba(212,175,55,.2); }
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-header h2 { font-size: 2rem; margin-bottom: 10px; color: white; }
+        .auth-header p { color: var(--text-light); font-size: .95rem; }
+        .form-group { margin-bottom: 20px; position: relative; }
+        .form-group label { display: block; color: var(--text-light); margin-bottom: 8px; font-size: .9rem; }
+        .form-input { width: 100%; padding: 12px 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; color: white; font-size: 1rem; transition: all .3s ease; }
+        .form-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 15px rgba(212,175,55,.2); background: rgba(255,255,255,.1); }
+        .btn-submit { width: 100%; padding: 14px; border-radius: 30px; font-weight: 700; font-size: 1.1rem; cursor: pointer; border: none; background: linear-gradient(135deg, #b8860b 0%, #d4af37 100%); color: black; box-shadow: 0 4px 15px rgba(245,158,11,.3); transition: all .3s ease; margin-top: 10px; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(245,158,11,.5); }
+        .btn-submit:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+        .btn-outline { width: 100%; padding: 11px 16px; border-radius: 30px; font-weight: 600; font-size: .92rem; cursor: pointer; background: transparent; border: 1px solid rgba(212,175,55,.4); color: var(--gold); margin-top: 12px; transition: all .3s ease; }
+        .btn-outline:hover { background: rgba(212,175,55,.1); }
+        .auth-footer { text-align: center; margin-top: 25px; font-size: .9rem; color: var(--text-light); }
+        .auth-footer a { color: var(--gold); font-weight: 600; }
+        .forgot-link { position: absolute; right: 0; top: 0; font-size: .8rem; color: var(--text-light); cursor: pointer; }
+        .forgot-link:hover { color: var(--gold); text-decoration: underline; }
+        #resetModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.95); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal-box { background: #111; border: 1px solid var(--gold); padding: 30px; border-radius: 12px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 0 50px rgba(212,175,55,.2); animation: fadeIn .3s ease; }
+        .fade-in { animation: fadeIn .5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <canvas id="neural-canvas"></canvas>
+
+    <header>
+        <a href="index.html" class="logo">CIPHER</a>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </header>
+
+    <div class="auth-container">
+        <div class="auth-card" id="authCard">
+            <div class="auth-header">
+                <h2>Welcome Back</h2>
+                <p>Log in to continue your learning journey.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="fade-in">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="login-email" class="form-input" placeholder="student@cipher.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <span class="forgot-link" onclick="openResetModal()">Forgot Password?</span>
+                        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+                    </div>
+                </div>
+                <button type="submit" id="action-btn" class="btn-submit">Log In</button>
+            </form>
+
+            <div class="auth-footer">New to Cipher? <a href="signup.html">Get Started</a></div>
+        </div>
+    </div>
+
+    <div id="resetModal">
+        <div class="modal-box">
+            <h3 style="color:white; margin-bottom:5px;">Reset Password</h3>
+            <p style="color:#666; font-size:.9rem; margin-bottom:20px;">We will email you a reset link.</p>
+            <form id="resetForm">
+                <div class="form-group">
+                    <input type="email" id="reset-email" class="form-input" placeholder="Registered Email" required>
+                </div>
+                <button type="submit" class="btn-submit">Send Reset Link</button>
+            </form>
+            <button onclick="closeResetModal()" style="margin-top:15px; background:none; border:none; color:#666; cursor:pointer;">Cancel</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            sendPasswordResetEmail,
+            sendEmailVerification
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDAAUfOXKACQRsBN_oXrxTrLkJsMEjp-1o",
+            authDomain: "cipher-bdfdc.firebaseapp.com",
+            databaseURL: "https://cipher-bdfdc-default-rtdb.firebaseio.com",
+            projectId: "cipher-bdfdc",
+            storageBucket: "cipher-bdfdc.firebasestorage.app",
+            messagingSenderId: "179323811306",
+            appId: "1:179323811306:web:38aabade824a6236c4ae93",
+            measurementId: "G-8TDQS0XZLQ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        const keyOf = e => e.trim().toLowerCase().replace(/\./g, ',');
+        const form = document.getElementById('loginForm');
+        const actionBtn = document.getElementById('action-btn');
+
+        function resetLoginBtn() {
+            actionBtn.innerText = "Log In";
+            actionBtn.style.background = '';
+            actionBtn.disabled = false;
+        }
+
+        async function routeVerifiedStudent(user, existingData = null) {
+            const data = existingData || (await get(ref(db, 'students/' + keyOf(user.email)))).val() || {};
+            localStorage.setItem("userEmail", user.email);
+            localStorage.setItem("userName", data.name || localStorage.getItem("userName") || "");
+
+            const approved = data.paid === true || data.status === 'approved';
+            window.location.href = approved ? 'dashboard.html' : 'payment.html';
+        }
+
+        function showVerificationRequired(user) {
+            // Automatically trigger a fresh verification email if they haven't verified yet
+            sendEmailVerification(user).catch(() => {});
+
+            document.getElementById('authCard').innerHTML = `
+                <div class="fade-in" style="text-align: center; padding: 10px 4px;">
+                    <i class="fas fa-envelope-open-text" style="font-size: 2.8rem; color: var(--gold); margin-bottom: 16px;"></i>
+                    <h2 style="color: white; font-size: 1.6rem; margin-bottom: 10px;">Email Not Verified</h2>
+                    <p style="color: var(--text-light); font-size: .94rem; line-height: 1.6; margin-bottom: 22px;">
+                        We sent a verification link to <strong style="color: var(--gold);">${user.email}</strong>.<br>
+                        Please click that link in your inbox (check Spam too) to confirm your email before continuing.
+                    </p>
+                    <button id="checkVerifiedBtn" class="btn-submit">I've Verified — Continue</button>
+                    <button id="resendLinkBtn" class="btn-outline" type="button">Resend Verification Link</button>
+                </div>
+            `;
+
+            document.getElementById('checkVerifiedBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('checkVerifiedBtn');
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Checking...';
+
+                await user.reload();
+                if (auth.currentUser && auth.currentUser.emailVerified) {
+                    await routeVerifiedStudent(auth.currentUser);
+                } else {
+                    alert("Email is still unverified. Click the link in your inbox first.");
+                    btn.disabled = false;
+                    btn.textContent = "I've Verified — Continue";
+                }
+            });
+
+            document.getElementById('resendLinkBtn').addEventListener('click', async () => {
+                const btn = document.getElementById('resendLinkBtn');
+                btn.disabled = true;
+                try {
+                    await sendEmailVerification(user);
+                    btn.textContent = "Verification Link Sent!";
+                } catch (err) {
+                    alert("Please wait a minute before resending: " + err.message);
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            actionBtn.innerText = "Authenticating...";
+            actionBtn.disabled = true;
+
+            try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                const user = cred.user;
+                await user.reload();
+
+                const snapshot = await get(ref(db, 'students/' + keyOf(user.email)));
+                const data = snapshot.exists() ? snapshot.val() : {};
+                const approved = data.paid === true || data.status === 'approved';
+
+                // Require email verification unless the admin already manually enrolled them
+                if (!user.emailVerified && !approved) {
+                    showVerificationRequired(user);
+                    return;
+                }
+
+                actionBtn.innerHTML = '<i class="fas fa-check"></i> Access Granted';
+                actionBtn.style.background = '#10b981';
+
+                setTimeout(() => {
+                    routeVerifiedStudent(user, data);
+                }, 600);
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                    alert("Incorrect Email or Password.");
+                } else if (error.code === 'auth/user-not-found') {
+                    alert("Account not found.");
+                } else {
+                    alert("Login Failed: " + error.message);
+                }
+                resetLoginBtn();
+            }
+        });
+
+        const resetModal = document.getElementById('resetModal');
+        const resetForm = document.getElementById('resetForm');
+        window.openResetModal = () => { resetModal.style.display = 'flex'; };
+        window.closeResetModal = () => { resetModal.style.display = 'none'; resetForm.reset(); };
+
+        resetForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reset-email').value.trim();
+            if (!email) return;
+            sendPasswordResetEmail(auth, email)
+                .then(() => { alert(`Password reset link sent to ${email}. Check your inbox!`); closeResetModal(); })
+                .catch((error) => alert("Error: " + error.message));
+        });
+    </script>
+
+    <script>
+        const canvas = document.getElementById('neural-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let snakes = [];
+        const config = { snakeCount: 2, speed: 3, turnChance: 0.02, tailLength: 150, baseWidth: 6 };
+        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+        class GoldenSnake {
+            constructor() { this.reset(); this.sparkles = []; }
+            reset() { this.x = Math.random() * width; this.y = Math.random() * height; this.dir = Math.floor(Math.random() * 4); this.updateVelocity(); this.trail = []; }
+            updateVelocity() {
+                if (this.dir === 0) { this.vx = config.speed; this.vy = 0; } else if (this.dir === 1) { this.vx = 0; this.vy = config.speed; }
+                else if (this.dir === 2) { this.vx = -config.speed; this.vy = 0; } else { this.vx = 0; this.vy = -config.speed; }
+            }
+            update() {
+                this.trail.push({ x: this.x, y: this.y }); if (this.trail.length > config.tailLength) this.trail.shift();
+                this.x += this.vx; this.y += this.vy;
+                if (Math.random() < config.turnChance) { this.dir = (this.dir + (Math.random() > 0.5 ? 1 : 3)) % 4; this.updateVelocity(); }
+                if (this.x < 0) { this.x = width; this.trail = []; } if (this.x > width) { this.x = 0; this.trail = []; }
+                if (this.y < 0) { this.y = height; this.trail = []; } if (this.y > height) { this.y = 0; this.trail = []; }
+                if (Math.random() > 0.5) this.sparkles.push({ x: this.x + (Math.random() - .5) * 10, y: this.y + (Math.random() - .5) * 10, alpha: 1, size: Math.random() * 2 });
+            }
+            draw() {
+                for (let i = this.sparkles.length - 1; i >= 0; i--) { const s = this.sparkles[i]; s.alpha -= .02; if (s.alpha <= 0) { this.sparkles.splice(i, 1); continue; } ctx.beginPath(); ctx.fillStyle = `rgba(255,215,0,${s.alpha})`; ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill(); }
+                if (this.trail.length < 2) return;
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(this.trail[0].x, this.trail[0].y);
+                for (let i = 1; i < this.trail.length; i++) ctx.lineTo(this.trail[i].x, this.trail[i].y);
+                ctx.shadowBlur = 20 + Math.sin(Date.now() / 200) * 10; ctx.shadowColor = '#fbbf24';
+                const g = ctx.createLinearGradient(this.trail[0].x, this.trail[0].y, this.x, this.y);
+                g.addColorStop(0, 'rgba(180,83,9,0)'); g.addColorStop(.5, '#f59e0b'); g.addColorStop(1, '#fffbeb');
+                ctx.strokeStyle = g; ctx.lineWidth = config.baseWidth; ctx.stroke();
+                ctx.beginPath(); ctx.fillStyle = '#fff'; ctx.shadowBlur = 40; ctx.shadowColor = '#f59e0b'; ctx.arc(this.x, this.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+            }
+        }
+        for (let i = 0; i < config.snakeCount; i++) snakes.push(new GoldenSnake());
+        function animate() { ctx.clearRect(0, 0, width, height); snakes.forEach(s => { s.update(); s.draw(); }); requestAnimationFrame(animate); }
+        animate();
+    </script>
+</body>
+</html>
